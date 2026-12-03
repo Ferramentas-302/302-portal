@@ -47,7 +47,7 @@ main.page { width: 100%; max-width: 1200px; margin: 0 auto; padding: 20px 20px 1
 .page-head h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.3px; display: flex; align-items: center; gap: 12px; }
 .sub { font-size: 13px; color: var(--muted); }
 
-.tabbar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 6px 6px calc(10px + env(safe-area-inset-bottom)); z-index: 20; }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 6px 6px calc(10px + env(safe-area-inset-bottom)); z-index: 20; }
 .tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 50px; text-decoration: none; color: var(--muted); font-size: 11px; }
 .tabbar a.active { color: var(--orange-text); font-weight: 600; }
 
@@ -257,3 +257,16 @@ table.tbl td { text-align: right; padding: 8px 4px; border-top: 1px solid var(--
   .kpi.hero { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .balance, .split-bar, .chart svg, .live-dot { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* aba Loja */
+.bar-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.bar-list li { display: flex; flex-direction: column; gap: 6px; }
+.bar-list .row-between span { font-size: 13px; }
+.bar-list .row-between strong { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.bar-list .sub2 { font-size: 11px; color: var(--muted); }
+.order-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.order-list li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.order-list li:last-child { border-bottom: 0; }
+.order-list .m { font-size: 11px; color: var(--muted); }
+.grid-2 { display: grid; gap: 16px; }
+@media (min-width: 900px) { .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

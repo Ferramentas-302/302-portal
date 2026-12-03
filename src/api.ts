@@ -67,6 +67,7 @@ export type PortalData = {
   palavras_chave: Keyword[];
   leilao_google: Auction | null;
   gerenciador: ManagerRef[];
+  loja: Loja | null;
   saldo: Balance[];
   diario: DiaryItem[];
 };
@@ -128,3 +129,17 @@ export async function fetchPortal(token: string, q: Query, signal?: AbortSignal)
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
+
+// Loja (e-commerce): venda oficial = pedido pago na loja; nunca soma conversão das plataformas.
+export type LojaResumo = {
+  pedidos_pagos: number; receita: number; ticket: number | null; pedidos_criados: number; pedidos_pendentes: number;
+  investimento: number; retorno: number | null; custo_por_pedido: number | null;
+};
+export type LojaGrupo = { nome: string; pedidos: number; receita: number; parte: number | null };
+export type Loja = {
+  atual: LojaResumo; anterior: LojaResumo;
+  origem: LojaGrupo[]; estados: LojaGrupo[]; cidades: LojaGrupo[];
+  produtos: { nome: string; quantidade: number; receita: number }[];
+  serie_30d: { date: string; receita: number; pedidos: number }[];
+  ultimos_pedidos: { numero: number; criado_em: string; total: number; pago: boolean; status: string; canal: string; local: string; entrega: string | null; itens: number }[];
+};
