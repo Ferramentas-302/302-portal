@@ -81,6 +81,7 @@ export default function ClientLayout() {
   const base = `/c/${token}`;
   const tabs = [
     { to: base, label: "Início", icon: Icon.home, end: true },
+    ...(data?.loja ? [{ to: `${base}/loja`, label: "Loja", icon: Icon.bag }] : []),
     { to: `${base}/criativos`, label: "Criativos", icon: Icon.grid },
     { to: `${base}/desempenho`, label: "Desempenho", icon: Icon.chart },
     { to: `${base}/diario`, label: "Diário", icon: Icon.diary },

@@ -12,6 +12,7 @@ export const Icon = {
   diary: <svg width="22" height="22" viewBox="0 0 24 24" {...S} aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v16l-3-2-3 2-3-2-3 2V5a2 2 0 0 1 1-2z" /><path d="M9 8h7M9 12h7" /></svg>,
   cal: <svg width="20" height="20" viewBox="0 0 24 24" {...S} aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>,
   down: <svg width="18" height="18" viewBox="0 0 24 24" {...S} strokeWidth={2} aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>,
+  bag: <svg width="22" height="22" viewBox="0 0 24 24" {...S} aria-hidden="true"><path d="M5 8h14l-1 12H6z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg>,
   play: <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>,
 };
 
@@ -32,6 +33,11 @@ export const GLOSSARIO: Record<string, string> = {
   perdida_orcamento: "Buscas em que o anúncio deixou de aparecer porque a verba do dia já tinha acabado.",
   perdida_classificacao: "Buscas em que o anúncio deixou de aparecer porque outros anunciantes ficaram à frente (lance e qualidade do anúncio).",
   em_primeiro: "Das vezes que o anúncio apareceu, em quantas ele foi o primeiro da página.",
+  receita: "Soma dos pedidos pagos na loja virtual no período (fonte: Nuvemshop). Pedido aguardando pagamento não entra.",
+  ticket: "Valor médio de cada pedido pago: receita dividida pelo número de pedidos pagos.",
+  retorno: "Quanto a loja faturou para cada R$ 1 investido em anúncios (Meta + Google) no período. Inclui as vendas de todas as origens, não só as que vieram dos anúncios.",
+  custo_pedido: "Investimento em anúncios dividido pelo número de pedidos pagos no período.",
+  origem: "De onde veio a visita que gerou o pedido, pelas marcações do link (UTM, gclid, fbclid). Sem marcação = cliente digitou o endereço, veio do Google orgânico ou de outro lugar sem identificação.",
   saldo: "Valor que ainda está disponível na conta de anúncios pré-paga. Quando acaba, os anúncios param até a próxima recarga.",
 };
 
