@@ -10,6 +10,7 @@ import Diario from "./pages/client/Diario";
 import Loja from "./pages/client/Loja";
 const MestreLayout = lazy(() => import("./pages/mestre/MestreLayout"));
 const Clientes = lazy(() => import("./pages/mestre/Clientes"));
+const Rotina = lazy(() => import("./pages/mestre/Rotina"));
 const DiarioFila = lazy(() => import("./pages/mestre/DiarioFila"));
 
 function Home() {
@@ -38,6 +39,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         </Route>
         <Route path="/mestre" element={<Suspense fallback={null}><MestreLayout /></Suspense>}>
           <Route index element={<Suspense fallback={null}><Clientes /></Suspense>} />
+          <Route path="rotina" element={<Suspense fallback={null}><Rotina /></Suspense>} />
           <Route path="diario" element={<Suspense fallback={null}><DiarioFila /></Suspense>} />
         </Route>
         <Route path="*" element={<Home />} />
