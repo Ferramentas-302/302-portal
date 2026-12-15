@@ -54,7 +54,12 @@ export type DiaryItem = {
   thumbs: string[];
 };
 
+// Quem são e de onde vêm os resultados (só totais; a portal-api antiga não manda este bloco).
+export type PublicoFatia = { chave: string; nome: string; resultados: number };
+export type Publico = { total: number; idade: PublicoFatia[]; genero: PublicoFatia[]; posicao: PublicoFatia[]; plataforma: PublicoFatia[]; campanha: PublicoFatia[] };
+
 export type PortalData = {
+  publico?: Publico | null;
   version: string;
   preview: boolean;
   cliente: { nome: string | null; objetivo: string; tem_google: boolean };

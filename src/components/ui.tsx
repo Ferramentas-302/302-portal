@@ -38,6 +38,9 @@ export const GLOSSARIO: Record<string, string> = {
   retorno: "Quanto a loja faturou para cada R$ 1 investido em anúncios (Meta + Google) no período. Inclui as vendas de todas as origens, não só as que vieram dos anúncios.",
   custo_pedido: "Investimento em anúncios dividido pelo número de pedidos pagos no período.",
   origem: "De onde veio a visita que gerou o pedido, pelas marcações do link (UTM, gclid, fbclid). Sem marcação = cliente digitou o endereço, veio do Google orgânico ou de outro lugar sem identificação.",
+  plataforma: "Em qual aplicativo ou site a pessoa viu o anúncio antes de virar resultado.",
+  campanha: "Cada campanha tem um tema ou um público. Público novo: quem ainda não teve contato com você. Quem já conhece: quem já interagiu antes.",
+  posicionamento: "Em que lugar do aplicativo o anúncio apareceu: feed, Stories, Reels e outros.",
   saldo: "Valor que ainda está disponível na conta de anúncios pré-paga. Quando acaba, os anúncios param até a próxima recarga.",
 };
 

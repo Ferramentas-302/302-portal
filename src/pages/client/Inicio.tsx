@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { BalanceCard, ChannelChips, InfoTip, PeriodPicker, Skeleton, TalkTo302 } from "../../components/ui";
+import { Audience } from "../../components/audience";
 import { Champion, comparable, DailyChart, Journey, ReadingHero, RecentWork, SearchPosition } from "../../components/story";
 import { ago, money, num, resultLabel, stamp } from "../../format";
 import { useClient } from "./ClientLayout";
@@ -41,6 +42,8 @@ export default function Inicio() {
             <Journey d={d} />
             {query.channel !== "google" && <Champion d={d} token={token} href={to("desempenho")} />}
           </div>
+
+          <Audience d={d} />
 
           {query.channel !== "meta" && <SearchPosition list={d.palavras_chave} href={to("desempenho")} />}
 
