@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { NavLink, Outlet, useOutletContext, useParams, useSearchParams } from "react-router-dom";
 import { fetchPortal, NotFoundError, type Channel, type PeriodKey, type PortalData, type Query } from "../../api";
 import { Icon } from "../../components/ui";
+import { displayName } from "../../format";
 
 export type ClientCtx = {
   token: string;
@@ -14,6 +15,15 @@ export type ClientCtx = {
 export const useClient = () => useOutletContext<ClientCtx>();
 
 const PERIODS: PeriodKey[] = ["hoje", "7d", "30d", "mes", "custom"];
+
+// Ajustes de exibição sobre a resposta da API.
+function present(d: PortalData): PortalData {
+  const { atual, anterior } = d.kpis;
+  // Conta Google cadastrada mas sem nenhum dado (parada ou sem acesso): mostrar R$ 0,00 confunde.
+  // Com o filtro de canal aplicado a série vem recortada, então só decide na visão "Todos".
+  const google = d.periodo.canal !== "all" || atual.google.impressions > 0 || anterior.google.impressions > 0 || d.serie_30d.some((x) => x.google_spend > 0);
+  return { ...d, cliente: { ...d.cliente, nome: displayName(d.cliente.nome), tem_google: d.cliente.tem_google && google } };
+}
 
 export default function ClientLayout() {
   const { token = "" } = useParams();
@@ -35,7 +45,7 @@ export default function ClientLayout() {
     setLoading(true);
     setError(null);
     fetchPortal(token, query, ctrl.signal)
-      .then((d) => { setData(d); setLoading(false); })
+      .then((d) => { setData(present(d)); setLoading(false); })
       .catch((e) => {
         if (ctrl.signal.aborted) return;
         if (e instanceof NotFoundError) setNotFound(true);
@@ -48,7 +58,7 @@ export default function ClientLayout() {
 
   // atualiza sozinho a cada 10 min com a página aberta
   useEffect(() => {
-    const id = setInterval(() => fetchPortal(token, query).then(setData).catch(() => {}), 10 * 60_000);
+    const id = setInterval(() => fetchPortal(token, query).then((d) => setData(present(d))).catch(() => {}), 10 * 60_000);
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, key]);

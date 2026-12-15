@@ -16,10 +16,20 @@ function trend(cur: number | null, prev: number | null): "up" | "down" | "same" 
   return Math.abs(d) < SAME ? "same" : d > 0 ? "up" : "down";
 }
 
-export function headline(cur: Kpi, prev: Kpi, obj: string, partial: boolean): string {
+// Só compara se o período anterior teve anúncio do começo ao fim. Cliente que começou há poucos
+// dias teria "↑ 1059%" ou barras zeradas. A série cobre 30 dias; antes disso vale ter havido gasto.
+export function comparable(d: PortalData): boolean {
+  if (d.kpis.anterior.total.spend <= 0) return false;
+  const first = d.serie_30d.find((x) => x.meta_spend + x.google_spend > 0)?.date;
+  const start = d.serie_30d[0]?.date;
+  return !first || !start || first === start || first <= d.periodo.anterior.since || d.periodo.anterior.until < start;
+}
+
+export function headline(cur: Kpi, prev: Kpi, obj: string, partial: boolean, compare = true): string {
   const many = resultLabel(obj).toLowerCase(), one = resultLabel(obj, false), f = feminine(obj);
   if (partial) return "O dia ainda está em andamento.";
   if (!cur.results) return `Sem ${many} registrad${f ? "as" : "os"} neste período.`;
+  if (!compare) return `${num(cur.results)} ${cur.results === 1 ? one : many} neste período.`;
   const r = trend(cur.results, prev.results), s = trend(cur.spend, prev.spend), c = trend(cur.cpr, prev.cpr);
   if (r === "up" && s === "down") return `Mais ${many}, investindo menos.`;
   if (r === "up" && c === "down") return `Mais ${many}, e cada ${one} custou menos.`;
@@ -32,7 +42,8 @@ export function headline(cur: Kpi, prev: Kpi, obj: string, partial: boolean): st
 }
 
 // ---------------------------------------------------------------- abertura: leitura do período + antes e agora
-export function ReadingHero({ cur, prev, obj, partial }: { cur: Kpi; prev: Kpi; obj: string; partial: boolean }) {
+export function ReadingHero({ cur, prev, obj, partial, comparable: compare }: { cur: Kpi; prev: Kpi; obj: string; partial: boolean; comparable: boolean }) {
+  const solo = partial || !compare; // sem período anterior para pôr ao lado
   const many = resultLabel(obj), one = resultLabel(obj, false);
   const label = (n: number) => `${num(n)} ${n === 1 ? one : many.toLowerCase()}`;
   const rows: { l: string; tip: "resultados" | "investimento" | "custo"; a: number | null; b: number | null; f: (n: number | null) => string }[] = [
@@ -43,28 +54,33 @@ export function ReadingHero({ cur, prev, obj, partial }: { cur: Kpi; prev: Kpi; 
   return (
     <section className="reading" aria-label="Leitura do período">
       <div className="reading-text">
-        <h2>{headline(cur, prev, obj, partial)}</h2>
-        <p>
+        <h2>{headline(cur, prev, obj, partial, compare)}</h2>
+        {(partial || compare) && <p>
           {partial ? "Os números crescem ao longo do dia. Até agora, " : cur.results === 1 ? "Foi " : "Foram "}{cur.results > 0 && <><strong>{label(cur.results)}</strong> com </>}<strong>{money(cur.spend)}</strong> investidos.
-          {!partial && prev.spend > 0 && <> No período anterior, {label(prev.results)} com {money(prev.spend)}.</>}
-        </p>
+          {!solo && <> No período anterior, {label(prev.results)} com {money(prev.spend)}.</>}
+        </p>}
+        {!partial && !compare && <p>A comparação aparece aqui quando houver um período anterior completo.</p>}
       </div>
-      <div className="versus">
+      {solo ? (
+        <dl className="solo">
+          {rows.map((r) => <div key={r.l}><dt>{r.l} <InfoTip k={r.tip} label={r.l.toLowerCase()} /></dt><dd>{r.f(r.a)}</dd></div>)}
+        </dl>
+      ) : <div className="versus">
         {rows.map((r) => {
           const max = Math.max(r.a ?? 0, r.b ?? 0) || 1;
           return (
             <div key={r.l} className="versus-row">
               <div className="versus-head">
                 <span>{r.l} <InfoTip k={r.tip} label={r.l.toLowerCase()} /></span>
-                {!partial && <span className="versus-delta">{delta(r.a, r.b) ?? ""}</span>}
+                <span className="versus-delta">{delta(r.a, r.b) ?? ""}</span>
               </div>
               <div className="versus-bar now"><i style={{ width: `${((r.a ?? 0) / max) * 100}%` }} /><b>{r.f(r.a)}</b></div>
-              {!partial && <div className="versus-bar"><i style={{ width: `${((r.b ?? 0) / max) * 100}%` }} /><b>{r.f(r.b)}</b></div>}
+              <div className="versus-bar"><i style={{ width: `${((r.b ?? 0) / max) * 100}%` }} /><b>{r.f(r.b)}</b></div>
             </div>
           );
         })}
-        {!partial && <p className="versus-key"><span><i className="k now" />Este período</span><span><i className="k" />Período anterior</span></p>}
-      </div>
+        <p className="versus-key"><span><i className="k now" />Este período</span><span><i className="k" />Período anterior</span></p>
+      </div>}
     </section>
   );
 }
@@ -147,8 +163,17 @@ export function SearchPosition({ list, href }: { list: Keyword[]; href: string }
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
               {k.texto.toLowerCase()}
             </span>
-            <span className="search-n"><strong>{pct(k.em_primeiro!)}</strong> das vezes em 1º lugar</span>
-            <span className="note">O anúncio apareceu {num(k.impressoes)} vezes e recebeu {num(k.cliques)} cliques.</span>
+            {k.em_primeiro! >= 50 ? (
+              <>
+                <span className="search-n"><strong>{pct(k.em_primeiro!)}</strong> das vezes em 1º lugar</span>
+                <span className="note">O anúncio apareceu {num(k.impressoes)} vezes e recebeu {num(k.cliques)} {k.cliques === 1 ? "clique" : "cliques"}.</span>
+              </>
+            ) : (
+              <>
+                <span className="search-n"><strong>{num(k.cliques)}</strong> {k.cliques === 1 ? "clique" : "cliques"}</span>
+                <span className="note">O anúncio apareceu {num(k.impressoes)} vezes, {pct(k.em_primeiro!)} em 1º lugar.</span>
+              </>
+            )}
           </li>
         ))}
       </ul>

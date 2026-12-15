@@ -350,3 +350,7 @@ table.tbl td { text-align: right; padding: 8px 4px; border-top: 1px solid var(--
   .reading { break-inside: avoid; }
 }
 .all-numbers { display: block; }
+.solo { margin: 0; display: grid; gap: 20px; align-content: center; }
+.solo dt { font-size: 13px; color: #c9c6c4; }
+.solo dd { margin: 0; font-size: 28px; font-weight: 600; line-height: 1.2; }
+@media (min-width: 900px) { .solo dd { font-size: 34px; } }
