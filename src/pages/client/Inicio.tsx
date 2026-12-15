@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { BalanceCard, ChannelChips, InfoTip, PeriodPicker, Skeleton, TalkTo302 } from "../../components/ui";
-import { Champion, DailyChart, Journey, ReadingHero, RecentWork, SearchPosition } from "../../components/story";
+import { Champion, comparable, DailyChart, Journey, ReadingHero, RecentWork, SearchPosition } from "../../components/story";
 import { ago, money, num, resultLabel, stamp } from "../../format";
 import { useClient } from "./ClientLayout";
 
@@ -35,7 +35,7 @@ export default function Inicio() {
         <div className="grid-kpi"><Skeleton /><Skeleton /><Skeleton /><Skeleton /></div>
       ) : d && cur && prev ? (
         <>
-          <div style={{ opacity: loading ? 0.6 : 1 }}><ReadingHero cur={cur} prev={prev} obj={obj} partial={partial} /></div>
+          <div style={{ opacity: loading ? 0.6 : 1 }}><ReadingHero cur={cur} prev={prev} obj={obj} partial={partial} comparable={comparable(d)} /></div>
 
           <div className="grid-2">
             <Journey d={d} />

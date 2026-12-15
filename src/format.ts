@@ -41,6 +41,14 @@ export function ago(isoTs: string | null | undefined): string {
   return h < 24 ? `há ${h}h` : `há ${Math.round(h / 24)} dia(s)`;
 }
 
+// Nome para a tela: tira a razão social e as maiúsculas ("FARMACIA GAIA LTDA" → "Farmacia Gaia").
+export function displayName(nome: string | null): string | null {
+  if (!nome) return nome;
+  const s = nome.replace(/[\s,.-]+(ltda|eireli|epp|mei|s\/a|s\.a\.?)\.?$/i, "").trim();
+  if (s !== s.toUpperCase() || !s.includes(" ")) return s;
+  return s.toLowerCase().replace(/(^|\s)(\S+)/g, (_, sp: string, w: string) => sp + (/^(de|da|do|das|dos|e)$/.test(w) && sp ? w : w[0].toUpperCase() + w.slice(1)));
+}
+
 // variação % (neutra: o portal não pinta de verde/vermelho)
 export function delta(cur: number | null, prev: number | null): string | null {
   if (cur == null || prev == null || prev === 0) return null;
