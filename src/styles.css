@@ -385,3 +385,19 @@ table.tbl td { text-align: right; padding: 8px 4px; border-top: 1px solid var(--
 .gender p { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; }
 .gender p span { display: inline-flex; align-items: center; gap: 6px; }
 @media print { .donut-chart svg, .donut-legend i, .ages i, .gender i { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+/* ---------- rotina (mestre) e novos tipos do diário ---------- */
+.tag.revisao { background: rgba(34, 160, 90, 0.14); color: #146b3a; }
+.tag.semana { background: var(--cream); color: var(--ink); }
+.routine-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.routine-head > div { flex: 1 1 300px; }
+.routine.late { border-color: var(--orange); }
+.routine-week { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; }
+.routine-week i { width: 14px; height: 14px; border-radius: 999px; border: 2px solid var(--line-strong); }
+.routine-week i.ok { background: var(--green); border-color: var(--green); }
+.routine-week b { margin-left: 4px; font-weight: 600; }
+.review-form { display: flex; flex-direction: column; gap: 16px; border-top: 1px solid var(--line); padding-top: 16px; }
+.review-form fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 20px; }
+.review-form legend { font-size: 13px; font-weight: 600; margin-bottom: 8px; padding: 0; }
+.review-form .switch { font-size: 14px; }
+.review-form .btn-dark { align-self: flex-start; }
+.review-preview { display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.5; background: var(--paper); border-radius: 10px; padding: 12px 14px; }

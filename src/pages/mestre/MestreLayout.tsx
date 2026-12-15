@@ -46,6 +46,7 @@ export default function MestreLayout() {
           <span className="m-badge">Mestre</span>
           <nav style={{ display: "flex", gap: 16 }} aria-label="Mestre">
             <NavLink to="/mestre" end className={({ isActive }) => (isActive ? "active" : "")}>Clientes</NavLink>
+            <NavLink to="/mestre/rotina" className={({ isActive }) => (isActive ? "active" : "")}>Rotina</NavLink>
             <NavLink to="/mestre/diario" className={({ isActive }) => (isActive ? "active" : "")}>Diário</NavLink>
           </nav>
           <span style={{ marginLeft: "auto", fontSize: 13, color: "#c9c6c4" }}>{session.user.email}</span>

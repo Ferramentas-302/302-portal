@@ -47,7 +47,7 @@ export type Balance = {
 export type DiaryItem = {
   id: string;
   at: string;
-  platform: "meta" | "google" | "pagamento";
+  platform: "meta" | "google" | "pagamento" | "conta";
   kind: string;
   title: string;
   detail: string | null;
