@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
-import { BalanceCard, ChannelChips, InfoTip, PeriodPicker, Skeleton, SpendChart, TalkTo302 } from "../../components/ui";
-import { ago, delta, money, num, resultLabel, stamp } from "../../format";
+import { BalanceCard, ChannelChips, InfoTip, PeriodPicker, Skeleton, TalkTo302 } from "../../components/ui";
+import { Champion, DailyChart, Journey, ReadingHero, RecentWork, SearchPosition } from "../../components/story";
+import { ago, money, num, resultLabel, stamp } from "../../format";
 import { useClient } from "./ClientLayout";
 
 export default function Inicio() {
@@ -11,9 +12,7 @@ export default function Inicio() {
   const qs = new URLSearchParams(window.location.search).toString();
   // "Hoje" ainda está em andamento: comparar com o dia de ontem inteiro seria enganoso.
   const partial = query.period === "hoje";
-  const vs = (c: number | null, p: number | null, fmt: (n: number | null) => string) =>
-    partial ? "parcial · até agora" : `${delta(c, p) ?? "—"} (${fmt(p)})`;
-  const both = !!d && query.channel === "all" && d.kpis.atual.google.spend > 0;
+  const to = (tab: string) => `/c/${token}/${tab}${qs ? `?${qs}` : ""}`;
 
   return (
     <main className="page">
@@ -36,51 +35,21 @@ export default function Inicio() {
         <div className="grid-kpi"><Skeleton /><Skeleton /><Skeleton /><Skeleton /></div>
       ) : d && cur && prev ? (
         <>
-          {partial && <p className="note">O dia de hoje ainda está em andamento — os números crescem ao longo do dia.</p>}
-          <section className="grid-kpi" aria-label="Resumo do período" style={{ opacity: loading ? 0.6 : 1 }}>
-            <div className="kpi hero">
-              <span className="l">{resultLabel(obj)} recebidos <InfoTip k="resultados" label={resultLabel(obj).toLowerCase()} /></span>
-              <span className="v">{num(cur.results)}</span>
-              <span className="d">{partial ? "parcial · até agora" : `${delta(cur.results, prev.results) ?? "—"} vs período anterior (${num(prev.results)})`}</span>
-            </div>
-            <div className="kpi">
-              <span className="l">Investimento <InfoTip k="investimento" label="investimento" /></span>
-              <span className="v">{money(cur.spend)}</span>
-              <span className="d">{vs(cur.spend, prev.spend, money)}</span>
-            </div>
-            <div className="kpi">
-              <span className="l">Custo por {resultLabel(obj, false)} <InfoTip k="custo" label={`custo por ${resultLabel(obj, false)}`} /></span>
-              <span className="v">{money(cur.cpr)}</span>
-              <span className="d">
-                {both
-                  ? <>Meta {money(d.kpis.atual.meta.cpr)} · Google {d.kpis.atual.google.results ? money(d.kpis.atual.google.cpr) : `sem ${resultLabel(obj).toLowerCase()} registrados`}</>
-                  : vs(cur.cpr, prev.cpr, money)}
-              </span>
-            </div>
-            <div className="kpi">
-              <span className="l">Impressões <InfoTip k="impressoes" label="impressões" /></span>
-              <span className="v">{num(cur.impressions)}</span>
-              <span className="d">{vs(cur.impressions, prev.impressions, num)}</span>
-            </div>
-            {query.channel !== "google" && <div className="kpi">
-              <span className="l">Visualizações de vídeo <InfoTip k="visualizacoes" label="visualizações" /></span>
-              <span className="v">{num(cur.video_views)}</span>
-              <span className="d">{vs(cur.video_views, prev.video_views, num)}</span>
-            </div>}
-          </section>
-          <section className="click-row" aria-label="Cliques e custos de mídia">
-            <div><span>Cliques <InfoTip k="cliques" label="cliques" /></span><strong>{num(cur.clicks)}</strong></div>
-            <div><span>CTR <InfoTip k="ctr" label="CTR" /></span><strong>{cur.ctr == null ? "—" : `${cur.ctr.toLocaleString("pt-BR")}%`}</strong></div>
-            <div><span>Custo por clique <InfoTip k="cpc" label="custo por clique" /></span><strong>{money(cur.cpc)}</strong></div>
-            <div><span>Custo por mil impressões <InfoTip k="cpm" label="custo por mil impressões" /></span><strong>{money(cur.cpm)}</strong></div>
+          <div style={{ opacity: loading ? 0.6 : 1 }}><ReadingHero cur={cur} prev={prev} obj={obj} partial={partial} /></div>
+
+          <div className="grid-2">
+            <Journey d={d} />
+            {query.channel !== "google" && <Champion d={d} token={token} href={to("desempenho")} />}
+          </div>
+
+          {query.channel !== "meta" && <SearchPosition list={d.palavras_chave} href={to("desempenho")} />}
+
+          <section className="card" aria-label="Últimos 30 dias">
+            <div className="card-head"><h2>Dia a dia · últimos 30 dias</h2><Link className="no-print" to={to("desempenho")}>Ver evolução</Link></div>
+            <DailyChart data={d.serie_30d} obj={obj} highlight={d.periodo.atual} />
           </section>
 
-          {(d.kpis.alcance.atual != null || cur.thruplays > 0) && query.channel !== "google" && (
-            <p className="note">
-              {d.kpis.alcance.atual != null && <>Seus anúncios alcançaram <strong style={{ color: "var(--ink)" }}>{num(d.kpis.alcance.atual)} pessoas</strong> no Meta <InfoTip k="alcance" label="alcance" />. </>}
-              {cur.thruplays > 0 && <>{num(cur.thruplays)} visualizações foram até o fim do vídeo (ou passaram de 15 segundos).</>}
-            </p>
-          )}
+          <RecentWork items={d.diario} href={to("diario")} />
 
           {d.cliente.tem_google && query.channel === "all" && (
             <section className="card" aria-label="Por canal">
@@ -96,7 +65,7 @@ export default function Inicio() {
                 <div>Por {resultLabel(obj, false)}<strong>{money(d.kpis.atual.meta.cpr)}</strong></div>
               </div>
               <div className="mini-grid">
-                <div>Cliques · CTR<strong>{num(d.kpis.atual.meta.clicks)} · {d.kpis.atual.meta.ctr ?? "—"}%</strong></div>
+                <div>Cliques · CTR<strong>{num(d.kpis.atual.meta.clicks)} · {d.kpis.atual.meta.ctr == null ? "—" : `${d.kpis.atual.meta.ctr.toLocaleString("pt-BR")}%`}</strong></div>
                 <div>Custo por clique<strong>{money(d.kpis.atual.meta.cpc)}</strong></div>
                 <div>Custo por mil<strong>{money(d.kpis.atual.meta.cpm)}</strong></div>
               </div>
@@ -108,21 +77,24 @@ export default function Inicio() {
                 <div>{resultLabel(obj)}<strong>{num(d.kpis.atual.google.results)}</strong></div>
               </div>
               <div className="mini-grid">
-                <div>CTR<strong>{d.kpis.atual.google.ctr ?? "—"}%</strong></div>
+                <div>CTR<strong>{d.kpis.atual.google.ctr == null ? "—" : `${d.kpis.atual.google.ctr.toLocaleString("pt-BR")}%`}</strong></div>
                 <div>Custo por clique<strong>{money(d.kpis.atual.google.cpc)}</strong></div>
                 <div>Custo por mil<strong>{money(d.kpis.atual.google.cpm)}</strong></div>
               </div>
             </section>
           )}
 
-          <section className="card" aria-label="Últimos 30 dias">
-            <div className="card-head"><h2>Últimos 30 dias</h2><Link className="no-print" to={`/c/${token}/desempenho${qs ? `?${qs}` : ""}`}>Ver evolução</Link></div>
-            <div className="chart-legend">
-              <span><span className="dot" style={{ background: "var(--orange)", borderRadius: 2 }} />{resultLabel(obj)} por dia</span>
-              <span><span style={{ width: 14, height: 2, background: "var(--ink)" }} />Investimento</span>
+          <details className="card all-numbers">
+            <summary>Todos os números do período</summary>
+            <div className="click-row">
+              <div><span>Impressões <InfoTip k="impressoes" label="impressões" /></span><strong>{num(cur.impressions)}</strong></div>
+              {query.channel !== "google" && <div><span>Visualizações de vídeo <InfoTip k="visualizacoes" label="visualizações" /></span><strong>{num(cur.video_views)}</strong></div>}
+              {query.channel !== "google" && <div><span>Vistos até o fim <InfoTip k="thruplay" label="vistos até o fim" /></span><strong>{num(cur.thruplays)}</strong></div>}
+              <div><span>CTR <InfoTip k="ctr" label="CTR" /></span><strong>{cur.ctr == null ? "—" : `${cur.ctr.toLocaleString("pt-BR")}%`}</strong></div>
+              <div><span>Custo por clique <InfoTip k="cpc" label="custo por clique" /></span><strong>{money(cur.cpc)}</strong></div>
+              <div><span>Custo por mil impressões <InfoTip k="cpm" label="custo por mil impressões" /></span><strong>{money(cur.cpm)}</strong></div>
             </div>
-            <SpendChart data={d.serie_30d} highlight={d.periodo.atual} />
-          </section>
+          </details>
 
           {query.channel !== "google" && (
             <section className="card" aria-label="Criativos ativos">
