@@ -55,8 +55,8 @@ export type DiaryItem = {
 };
 
 // Quem são e de onde vêm os resultados (só totais; a portal-api antiga não manda este bloco).
-export type PublicoFatia = { chave: string; nome: string; resultados: number };
-export type Publico = { total: number; idade: PublicoFatia[]; genero: PublicoFatia[]; posicao: PublicoFatia[]; plataforma: PublicoFatia[]; campanha: PublicoFatia[] };
+export type PublicoFatia = { chave: string; nome: string; resultados: number; investimento?: number };
+export type Publico = { total: number; idade: PublicoFatia[]; genero: PublicoFatia[]; posicao: PublicoFatia[]; plataforma: PublicoFatia[]; campanha: PublicoFatia[]; campanha_sem_resultado?: number };
 
 export type PortalData = {
   publico?: Publico | null;
