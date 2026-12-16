@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { PortalData, Publico, PublicoFatia } from "../api";
 import { money, num, resultLabel } from "../format";
-import { InfoTip } from "./ui";
+import { InfoTip, todayBRT } from "./ui";
 
 // Abaixo disto a porcentagem engana (1 lead = 20%): o bloco não aparece.
 const MIN_TOTAL = 10;
@@ -77,6 +77,8 @@ export function Audience({ d }: { d: PortalData }) {
   return (
     <section className="audience" aria-label={`De onde vêm ${obj === "leads" ? "os" : "as"} ${many}`}>
       <h2>Quem são e de onde vêm {seus} {many}</h2>
+      {/* o topo da tela conta o dia de hoje; estes gráficos, não */}
+      {d.periodo.atual.until >= todayBRT() && <p className="sub">Dados até ontem. {obj === "leads" ? "Os" : "As"} {many} de hoje entram nestes gráficos amanhã.</p>}
       <div className="grid-2">
         <article className="card"><h3>Plataforma <InfoTip k="plataforma" label="plataforma" /></h3>{lead(p.plataforma)}<Donut list={p.plataforma} many={many} color={(f) => COR_PLATAFORMA[f.chave] ?? RESTO} /></article>
         {p.campanha.length > 0 && <article className="card"><h3>Campanha <InfoTip k="campanha" label="campanha" /></h3>{lead(p.campanha)}<Donut list={p.campanha} many={many} one={resultLabel(obj, false)} color={rank} />{(p.campanha_sem_resultado ?? 0) > 0 && <p className="note">Outras campanhas, sem {many} no período: {money(p.campanha_sem_resultado)} investidos.</p>}</article>}
