@@ -58,7 +58,17 @@ export type DiaryItem = {
 export type PublicoFatia = { chave: string; nome: string; resultados: number; investimento?: number };
 export type Publico = { total: number; idade: PublicoFatia[]; genero: PublicoFatia[]; posicao: PublicoFatia[]; plataforma: PublicoFatia[]; campanha: PublicoFatia[]; campanha_sem_resultado?: number };
 
+// Respostas do formulário por empreendimento (só totais, sem dado pessoal). Cada grupo = leads com as mesmas respostas.
+// momento = null: o formulário não pergunta quando a pessoa quer comprar.
+export type Qualificacao = {
+  // leads = total da plataforma (o mesmo do gráfico Campanha); pode passar da soma dos grupos se faltar resposta
+  produtos: { nome: string; investimento: number; leads: number; perguntas: string[] }[];
+  perguntas: { id: string; titulo: string }[];
+  grupos: { produto: string; momento: "agora" | "seis" | "ano" | null; respostas: Record<string, string>; n: number }[];
+};
+
 export type PortalData = {
+  qualificacao?: Qualificacao | null;
   publico?: Publico | null;
   version: string;
   preview: boolean;
