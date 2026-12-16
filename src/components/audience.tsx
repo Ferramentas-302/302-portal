@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { PortalData, Publico, PublicoFatia } from "../api";
-import { num, resultLabel } from "../format";
+import { money, num, resultLabel } from "../format";
 import { InfoTip } from "./ui";
 
 // Abaixo disto a porcentagem engana (1 lead = 20%): o bloco não aparece.
@@ -13,12 +13,13 @@ const COR_PLATAFORMA: Record<string, string> = { instagram: CORES[0], facebook: 
 const sum = (l: PublicoFatia[]) => l.reduce((a, f) => a + f.resultados, 0);
 const pct = (n: number, t: number) => { const p = t ? (n / t) * 100 : 0; return p > 0 && p < 1 ? "<1%" : `${Math.round(p)}%`; };
 
-function Donut({ list, many, color }: { list: PublicoFatia[]; many: string; color: (f: PublicoFatia, i: number) => string }) {
+// one: nome do resultado no singular; quando vem, a legenda mostra investimento e custo por resultado
+function Donut({ list, many, one, color }: { list: PublicoFatia[]; many: string; one?: string; color: (f: PublicoFatia, i: number) => string }) {
   const [sel, setSel] = useState<number | null>(null);
   const total = sum(list), i = sel ?? 0, R = 42, C = 2 * Math.PI * R;
   let acc = 0;
   return (
-    <div className="donut">
+    <div className={one ? "donut detail" : "donut"}>
       <div className="donut-chart" onMouseLeave={() => setSel(null)}>
         <svg viewBox="0 0 120 120" role="img" aria-label={list.map((f) => `${f.nome}: ${num(f.resultados)} (${pct(f.resultados, total)})`).join("; ")}>
           {list.map((f, n) => {
@@ -34,6 +35,7 @@ function Donut({ list, many, color }: { list: PublicoFatia[]; many: string; colo
         {list.map((f, n) => (
           <li key={f.chave} className={sel === n ? "sel" : ""} onMouseEnter={() => setSel(n)} onMouseLeave={() => setSel(null)}>
             <i style={{ background: color(f, n) }} /><span>{f.nome}</span><strong>{num(f.resultados)}</strong><em>{pct(f.resultados, total)}</em>
+            {one && f.investimento != null && <small><span>{money(f.investimento)} investidos</span><span><b>{money(f.investimento / f.resultados)}</b> por {one}</span></small>}
           </li>
         ))}
       </ul>
@@ -77,7 +79,7 @@ export function Audience({ d }: { d: PortalData }) {
       <h2>Quem são e de onde vêm {seus} {many}</h2>
       <div className="grid-2">
         <article className="card"><h3>Plataforma <InfoTip k="plataforma" label="plataforma" /></h3>{lead(p.plataforma)}<Donut list={p.plataforma} many={many} color={(f) => COR_PLATAFORMA[f.chave] ?? RESTO} /></article>
-        {p.campanha.length > 0 && <article className="card"><h3>Campanha <InfoTip k="campanha" label="campanha" /></h3>{lead(p.campanha)}<Donut list={p.campanha} many={many} color={rank} /></article>}
+        {p.campanha.length > 0 && <article className="card"><h3>Campanha <InfoTip k="campanha" label="campanha" /></h3>{lead(p.campanha)}<Donut list={p.campanha} many={many} one={resultLabel(obj, false)} color={rank} />{(p.campanha_sem_resultado ?? 0) > 0 && <p className="note">Outras campanhas, sem {many} no período: {money(p.campanha_sem_resultado)} investidos.</p>}</article>}
         {p.posicao.length > 0 && <article className="card"><h3>Posicionamento <InfoTip k="posicionamento" label="posicionamento" /></h3>{lead(p.posicao)}<Donut list={p.posicao} many={many} color={rank} /></article>}
         {p.idade.length > 0 && <article className="card"><h3>Faixa etária</h3>{lead(p.idade)}<Ages p={p} /></article>}
       </div>
