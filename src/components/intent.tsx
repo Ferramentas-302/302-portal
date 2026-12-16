@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { PortalData, Qualificacao } from "../api";
 import { money, num } from "../format";
-import { InfoTip } from "./ui";
+import { InfoTip, todayBRT } from "./ui";
 
 // Respostas do formulário, só totais. O bloco aparece apenas para clientes que têm "qualificacao" na portal-api.
 // Cada empreendimento tem formulário próprio: o cliente escolhe um e vê só as perguntas dele.
@@ -55,6 +55,7 @@ export function Intent({ d }: { d: PortalData }) {
   const atual = produtos.find((p) => p.nome === prod) ?? null; // o período mudou e o empreendimento sumiu: volta para Todos
   const g = atual ? atual.g : q.grupos;
   const com = g.filter((x) => x.momento), responderam = conta(com), total = conta(g);
+  const leads = atual ? atual.leads : q.produtos.reduce((a, p) => a + p.leads, 0), comHoje = d.periodo.atual.until >= todayBRT();
   const naEtapa = (k: Etapa) => conta(com, (x) => x.momento === k);
   const sel = etapa && naEtapa(etapa) > 0 ? etapa : null;
   const foco = ETAPAS.find((e) => e.k === (sel ?? "agora"))!;
@@ -67,6 +68,7 @@ export function Intent({ d }: { d: PortalData }) {
     <section className="audience intent" aria-label="Respostas dos leads por empreendimento">
       <div className="intent-head">
         <h2>O que seus leads responderam</h2>
+        <p className="sub" aria-live="polite"><strong>{num(total)}{leads > total ? ` de ${num(leads)}` : ""} {(leads > total ? leads : total) === 1 ? "lead" : "leads"}</strong> com respostas registradas{comHoje ? " até ontem. Quem chegou hoje entra amanhã" : ""}.</p>
         <div className="chips" role="group" aria-label="Empreendimento">
           <button type="button" className={!atual ? "chip on" : "chip"} aria-pressed={!atual} onClick={() => escolher(null)}>Todos <span>{num(conta(q.grupos))}</span></button>
           {produtos.map((p) => <button type="button" key={p.nome} className={atual === p ? "chip on" : "chip"} aria-pressed={atual === p} onClick={() => escolher(p.nome)}>{p.nome} <span>{num(conta(p.g))}</span></button>)}

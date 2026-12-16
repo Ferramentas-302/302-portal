@@ -72,7 +72,7 @@ export function TalkTo302({ cliente, children }: { cliente: string | null; child
 }
 
 // ---------------------------------------------------------------- período
-const todayBRT = () => {
+export const todayBRT = () => {
   const t = new Date(Date.now() - 3 * 3600_000);
   return t.toISOString().slice(0, 10);
 };
