@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { NavLink, Outlet, useOutletContext, useParams, useSearchParams } from "react-router-dom";
-import { fetchPortal, NotFoundError, type Channel, type PeriodKey, type PortalData, type Query } from "../../api";
+import { fetchPortal, findBi, NotFoundError, type Channel, type PeriodKey, type PortalData, type Query } from "../../api";
 import { Icon } from "../../components/ui";
 import { displayName } from "../../format";
 
@@ -39,6 +39,13 @@ export default function ClientLayout() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
+  // BI próprio do cliente: undefined = ainda procurando; null = não tem (portal normal)
+  const [bi, setBi] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    let vivo = true;
+    findBi(token).then((u) => { if (vivo) setBi(u); });
+    return () => { vivo = false; };
+  }, [token]);
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -83,6 +90,17 @@ export default function ClientLayout() {
           <h1 style={{ fontSize: 22 }}>Link indisponível</h1>
           <p className="sub">Este endereço não está ativo. Fale com a equipe da 302 digital para receber o link atualizado.</p>
         </div>
+      </div>
+    );
+  }
+
+  // Cliente com BI próprio: o link abre o BI em tela cheia no lugar das abas (o token já foi validado pela portal-api).
+  if (bi === undefined && data) return null;
+  if (bi && data) {
+    return (
+      <div style={{ position: "fixed", inset: 0, display: "flex", flexDirection: "column", background: "#F8FAF5" }}>
+        {data.preview && <div className="banner" style={{ borderRadius: 0, textAlign: "center" }}>Prévia do mestre — este portal ainda está desligado para o cliente.</div>}
+        <iframe src={bi} title={`Resultados · ${data.cliente.nome ?? "302 digital"}`} style={{ flex: 1, width: "100%", border: 0 }} />
       </div>
     );
   }
