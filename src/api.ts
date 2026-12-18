@@ -1,4 +1,4 @@
-import { PORTAL_API } from "./config";
+import { BI_HOST, PORTAL_API } from "./config";
 
 export type PeriodKey = "hoje" | "7d" | "30d" | "mes" | "custom";
 export type Channel = "all" | "meta" | "google";
@@ -158,3 +158,20 @@ export type Loja = {
   serie_30d: { date: string; receita: number; pedidos: number }[];
   ultimos_pedidos: { numero: number; criado_em: string; total: number; pago: boolean; status: string; canal: string; local: string; entrega: string | null; itens: number }[];
 };
+
+// Procura o BI próprio do cliente (ver BI_HOST em config.ts). Devolve o endereço ou null (inclusive se demorar ou falhar).
+export async function findBi(token: string): Promise<string | null> {
+  try {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+    const hash = Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+    const base = `${BI_HOST}/b/${hash}/`;
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 4000);
+    const r = await fetch(`${base}ok.json`, { cache: "no-store", signal: ctrl.signal }).finally(() => clearTimeout(t));
+    if (!r.ok) return null;
+    const j = await r.json().catch(() => null);
+    return j && j.bi === true ? base : null;
+  } catch {
+    return null;
+  }
+}

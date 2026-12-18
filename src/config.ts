@@ -7,3 +7,7 @@ export const PORTAL_API = `${SUPABASE_URL}/functions/v1/portal-api`;
 // WhatsApp da 302 para o botão "Falar com a 302" (só dígitos, com DDI: 55 + DDD + número).
 // Vazio = botão escondido.
 export const WHATSAPP_302 = "";
+
+// BI próprio de um cliente (ex.: e-commerce), hospedado à parte no projeto Cloudflare Pages "302-bi".
+// O caminho é o sha256 do token do portal: só quem tem o link chega nele. Se existir, o link do cliente abre o BI.
+export const BI_HOST = "https://302-bi.pages.dev";
