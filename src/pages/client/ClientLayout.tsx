@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { NavLink, Outlet, useOutletContext, useParams, useSearchParams } from "react-router-dom";
-import { fetchPortal, findBi, NotFoundError, type Channel, type PeriodKey, type PortalData, type Query } from "../../api";
+import { fetchPortal, findAcervo, findBi, NotFoundError, type Channel, type PeriodKey, type PortalData, type Query } from "../../api";
 import { Icon } from "../../components/ui";
 import { displayName } from "../../format";
 
@@ -11,6 +11,7 @@ export type ClientCtx = {
   error: string | null;
   query: Query;
   setQuery: (q: Query) => void;
+  acervo: string | null | undefined; // undefined = ainda procurando; null = não tem
 };
 export const useClient = () => useOutletContext<ClientCtx>();
 
@@ -41,9 +42,11 @@ export default function ClientLayout() {
   const [notFound, setNotFound] = useState(false);
   // BI próprio do cliente: undefined = ainda procurando; null = não tem (portal normal)
   const [bi, setBi] = useState<string | null | undefined>(undefined);
+  const [acervo, setAcervo] = useState<string | null | undefined>(undefined);
   useEffect(() => {
     let vivo = true;
     findBi(token).then((u) => { if (vivo) setBi(u); });
+    findAcervo(token).then((u) => { if (vivo) setAcervo(u); });
     return () => { vivo = false; };
   }, [token]);
 
@@ -112,6 +115,7 @@ export default function ClientLayout() {
     ...(data?.loja ? [{ to: `${base}/loja`, label: "Loja", icon: Icon.bag }] : []),
     { to: `${base}/criativos`, label: "Criativos", icon: Icon.grid },
     { to: `${base}/desempenho`, label: "Desempenho", icon: Icon.chart },
+    ...(data && acervo ? [{ to: `${base}/acervo`, label: "Acervo", icon: Icon.library }] : []),
     { to: `${base}/diario`, label: "Diário", icon: Icon.diary },
   ];
 
@@ -132,7 +136,7 @@ export default function ClientLayout() {
         </div>
       </header>
       {data?.preview && <div className="banner" style={{ borderRadius: 0, textAlign: "center" }}>Prévia do mestre — este portal ainda está desligado para o cliente.</div>}
-      <Outlet context={{ token, data, loading, error, query, setQuery } satisfies ClientCtx} />
+      <Outlet context={{ token, data, loading, error, query, setQuery, acervo } satisfies ClientCtx} />
       <nav className="tabbar" aria-label="Navegação">
         {tabs.map((t) => (
           <NavLink key={t.to} to={t.to + qs} end={t.end} className={({ isActive }) => (isActive ? "active" : "")}>

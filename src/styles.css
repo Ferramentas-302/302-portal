@@ -51,7 +51,14 @@ main.page { width: 100%; max-width: 1200px; margin: 0 auto; padding: 20px 20px 1
 .tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 50px; text-decoration: none; color: var(--muted); font-size: 11px; }
 .tabbar a.active { color: var(--orange-text); font-weight: 600; }
 
+/* página pronta dentro do portal (Acervo): ocupa o que sobra entre o topo e a barra de baixo */
+.app:has(> .embed) { height: 100vh; height: 100dvh; }
+.embed { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: calc(67px + env(safe-area-inset-bottom)); }
+.embed iframe { flex: 1; min-height: 0; width: 100%; border: 0; display: block; }
+.embed-open { padding: 8px 20px; font-size: 13px; text-align: center; background: var(--card); border-top: 1px solid var(--line); }
+
 @media (min-width: 900px) {
+  .embed { padding-bottom: 0; }
   .topnav { display: flex; }
   .tabbar { display: none; }
   main.page { padding: 28px 32px 48px; gap: 20px; }
