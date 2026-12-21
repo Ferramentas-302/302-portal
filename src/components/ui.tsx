@@ -40,6 +40,7 @@ export const GLOSSARIO: Record<string, string> = {
   origem: "De onde veio a visita que gerou o pedido, pelas marcações do link (UTM, gclid, fbclid). Sem marcação = cliente digitou o endereço, veio do Google orgânico ou de outro lugar sem identificação.",
   plataforma: "Em qual aplicativo ou site a pessoa viu o anúncio antes de virar resultado.",
   campanha: "Cada campanha tem um tema ou um público. Público novo: quem ainda não teve contato com você. Quem já conhece: quem já interagiu antes. O custo é o investimento da campanha dividido pelos resultados dela.",
+  reuniao_agendada: "Leads que estão hoje na etapa de reunião agendada, segundo o registro do time comercial.",
   momento_compra: "O que a própria pessoa respondeu no formulário sobre quando pretende comprar. É uma intenção declarada, não uma venda garantida.",
   posicionamento: "Em que lugar do aplicativo o anúncio apareceu: feed, Stories, Reels e outros.",
   saldo: "Valor que ainda está disponível na conta de anúncios pré-paga. Quando acaba, os anúncios param até a próxima recarga.",

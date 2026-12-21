@@ -457,3 +457,22 @@ table.tbl td { text-align: right; padding: 8px 4px; border-top: 1px solid var(--
   .intent-rows button { grid-template-columns: 240px minmax(0, 1fr) 230px; gap: 24px; align-items: center; }
 }
 @media print { .stage-bar i, .stage-legend i, .hbars i { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+
+/* ---------- perfil dos leads por anúncio ---------- */
+.ad-cover { display: block; flex: none; width: 64px; height: 64px; border-radius: 10px; overflow: hidden; background: var(--line); }
+.ad-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ad-rows li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center; padding: 6px 0; }
+.ad-rows button:disabled { cursor: default; }
+.ad-rows button:disabled:hover { background: none; }
+.ad-focus { display: flex; gap: 16px; align-items: center; }
+.ad-focus .ad-cover { width: 120px; height: 120px; }
+.ad-focus > div { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.ad-focus strong { font-size: 18px; font-weight: 600; }
+.ad-focus button { border: 0; background: none; padding: 0; min-height: 24px; text-align: left; color: var(--orange-text); font-weight: 600; text-decoration: underline; }
+.funnel-rows { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.funnel-rows li { display: grid; grid-template-columns: 130px minmax(0, 1fr) 40px 70px; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+.funnel-rows li:first-child { border-top: 0; color: var(--muted); font-size: 12px; }
+.funnel-rows i { display: block; height: 12px; min-width: 2px; border-radius: 0 4px 4px 0; }
+.funnel-rows b { font-weight: 600; text-align: right; }
+@media (max-width: 600px) { .funnel-rows li { grid-template-columns: 104px minmax(0, 1fr) 34px 62px; gap: 8px; } }
+@media print { .funnel-rows i { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
