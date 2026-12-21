@@ -4,7 +4,7 @@ import { money, num, resultLabel } from "../format";
 import { InfoTip, todayBRT } from "./ui";
 
 // Abaixo disto a porcentagem engana (1 lead = 20%): o bloco não aparece.
-const MIN_TOTAL = 10;
+export const MIN_TOTAL = 10;
 const CORES = ["var(--orange)", "var(--ink)", "var(--tan)", "#6f7f86"];
 const RESTO = "#c9c5c1";
 // plataforma tem cor própria, para não trocar quando o filtro muda
@@ -67,7 +67,7 @@ function Ages({ p }: { p: Publico }) {
   );
 }
 
-export function Audience({ d }: { d: PortalData }) {
+export function Audience({ d, titulo }: { d: PortalData; titulo?: string }) {
   const p = d.publico;
   if (!p || sum(p.plataforma) < MIN_TOTAL) return null;
   const obj = d.cliente.objetivo, many = resultLabel(obj).toLowerCase(), seus = obj === "leads" ? "seus" : "suas";
@@ -76,7 +76,7 @@ export function Audience({ d }: { d: PortalData }) {
   const google = sum(p.plataforma) > sum(p.posicao);
   return (
     <section className="audience" aria-label={`De onde vêm ${obj === "leads" ? "os" : "as"} ${many}`}>
-      <h2>Quem são e de onde vêm {seus} {many}</h2>
+      <h2>{titulo ?? `Quem são e de onde vêm ${seus} ${many}`}</h2>
       {/* o topo da tela conta o dia de hoje; estes gráficos, não */}
       {d.periodo.atual.until >= todayBRT() && <p className="sub">Dados até ontem. {obj === "leads" ? "Os" : "As"} {many} de hoje entram nestes gráficos amanhã.</p>}
       <div className="grid-2">

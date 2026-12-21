@@ -67,7 +67,24 @@ export type Qualificacao = {
   grupos: { produto: string; momento: "agora" | "seis" | "ano" | null; respostas: Record<string, string>; n: number }[];
 };
 
+// Perfil dos leads por faixa e por anúncio (só totais, sem dado pessoal). Vem só para cliente configurado.
+type Opcao = { id: string; nome: string };
+type PerguntaPerfil = { id: string; titulo: string; opcoes: Opcao[] };
+export type PerfilLeads = {
+  faixa: { id: string; titulo: string; opcoes: (Opcao & { grupo: string })[] };
+  grupos: { id: string; nome: string; frase: string }[];
+  corte: { grupos: string[]; frase: string; nome: string };
+  filtro: PerguntaPerfil;
+  perguntas: PerguntaPerfil[];
+  ate: string; // leads e investimento vão até este dia
+  investimento: number;
+  leads: { anuncio: string | null; respostas: Record<string, string>; n: number; agendados: number }[];
+  anuncios: { chave: string; nome: string; thumb: string | null; link: string | null; investimento: number; publico: Publico | null }[];
+  sem_lead: { anuncios: number; investimento: number };
+};
+
 export type PortalData = {
+  perfil_leads?: PerfilLeads | null;
   qualificacao?: Qualificacao | null;
   publico?: Publico | null;
   version: string;
