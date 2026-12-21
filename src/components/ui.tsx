@@ -9,6 +9,7 @@ export const Icon = {
   home: <svg width="22" height="22" viewBox="0 0 24 24" {...S} aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" /></svg>,
   grid: <svg width="22" height="22" viewBox="0 0 24 24" {...S} aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>,
   chart: <svg width="22" height="22" viewBox="0 0 24 24" {...S} aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>,
+  library: <svg width="22" height="22" viewBox="0 0 24 24" {...S} aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2" /><path d="M6 5h12M8 2h8" /><path d="M10.5 12v5l4-2.5z" /></svg>,
   diary: <svg width="22" height="22" viewBox="0 0 24 24" {...S} aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v16l-3-2-3 2-3-2-3 2V5a2 2 0 0 1 1-2z" /><path d="M9 8h7M9 12h7" /></svg>,
   cal: <svg width="20" height="20" viewBox="0 0 24 24" {...S} aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>,
   down: <svg width="18" height="18" viewBox="0 0 24 24" {...S} strokeWidth={2} aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>,
